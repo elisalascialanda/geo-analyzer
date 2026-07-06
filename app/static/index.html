@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GEO Analyzer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+  :root{
+    --teal:#00A98F;         /* accent, icone, bordi attivi, link */
+    --bright-teal:#00D4B4;  /* CTA, evidenze positive forti */
+    --navy:#1A4759;         /* cover, divisori, testo secondario scuro */
+    --deep-green:#1B3A35;   /* titoli H1, numeri grandi */
+    --bg:#F5F7FA; --card:#FFFFFF;
+    --border:#E1E5EA; --text:#222; --muted:#6B7280;
+    --success:#00A98F; --warning:#B45309; --danger:#DC2626;
+    --teal-tint:#E3F5F1; --danger-tint:#FCEBEB; --warning-tint:#FBEEE0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);}
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
+  header .logo{width:38px;height:38px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;}
+  header h1{font-size:20px;margin:0;color:var(--deep-green);}
+  header p{font-size:13px;margin:2px 0 0;color:var(--muted);}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:20px;}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;}
+  .row{display:flex;gap:10px;}
+  input[type=text]{flex:1;height:40px;border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:14px;}
+  input[type=text]:focus{outline:2px solid var(--teal);border-color:var(--teal);}
+  button{height:40px;border-radius:8px;border:none;background:var(--bright-teal);color:var(--deep-green);font-size:14px;font-weight:700;padding:0 18px;cursor:pointer;}
+  button:hover{background:var(--teal);color:#fff;}
+  button.secondary{background:#fff;color:var(--navy);border:1px solid var(--border);font-weight:400;}
+  button.secondary:hover{background:var(--teal-tint);}
+  button:disabled{opacity:0.6;cursor:not-allowed;}
+  #progress .step{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;color:var(--muted);}
+  #progress .step.done{color:var(--success);}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .metric{background:#F5F7FA;border-radius:8px;padding:12px;text-align:center;}
+  .metric .n{font-size:22px;font-weight:700;margin:0;}
+  .metric .l{font-size:11px;color:var(--muted);margin:2px 0 0;}
+  .score-box{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .score-box .n{font-size:38px;font-weight:700;margin:0;}
+  .score-box .l{font-size:12px;margin:4px 0 0;font-weight:600;}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px;}
+  .cat{cursor:pointer;}
+  .cat:hover{border-color:var(--teal);}
+  .cat .head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .cat .head i{color:var(--teal);font-size:17px;}
+  .cat .head span.name{font-size:13px;font-weight:700;flex:1;color:var(--deep-green);}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .cat .status{font-size:12px;margin:0 0 6px;}
+  .detail{display:none;font-size:12px;color:var(--muted);margin-top:6px;border-top:1px solid var(--border);padding-top:6px;}
+  .detail .chk{display:flex;gap:6px;align-items:flex-start;padding:3px 0;}
+  .issue{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border);}
+  .issue:first-child{border-top:none;}
+  .badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap;height:fit-content;}
+  .badge.ALTA{background:var(--danger-tint);color:var(--danger);}
+  .badge.MEDIA{background:var(--warning-tint);color:var(--warning);}
+  .badge.BASSA{background:var(--teal-tint);color:var(--deep-green);}
+  #results, #progress, #error{display:none;}
+  #error{color:var(--danger);font-size:13px;}
+  .foot-note{font-size:12px;color:var(--muted);margin-top:10px;}
+  .spin{display:inline-block;animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><i class="ti ti-radar-2"></i></div>
+    <div>
+      <h1>GEO Analyzer</h1>
+      <p>Verifica quanto un sito e' leggibile e citabile dai motori generativi (Google AI Overview, ChatGPT, Perplexity)</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <label for="url">URL del sito o della sitemap</label>
+    <div class="row">
+      <input type="text" id="url" placeholder="https://tuosito.it/sitemap.xml" />
+      <button id="run"><i class="ti ti-player-play"></i> Analizza sito</button>
+    </div>
+  </div>
+
+  <div class="card" id="progress"></div>
+  <div class="card" id="error"></div>
+
+  <div id="results">
+    <div class="card" style="display:grid;grid-template-columns:1fr 2fr;gap:16px;">
+      <div class="score-box">
+        <p style="font-size:12px;color:var(--muted);margin:0;">Punteggio GEO</p>
+        <p class="n" id="score">--</p>
+        <p class="l" id="score-label"></p>
+      </div>
+      <div>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Riepilogo</p>
+        <div class="grid3" id="summary"></div>
+      </div>
+    </div>
+
+    <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">Aree verificate</p>
+    <div class="cats" id="categories"></div>
+
+    <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">Problemi rilevati, in ordine di priorita'</p>
+    <div class="card" id="issues"></div>
+
+    <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">Pagine analizzate</p>
+    <div class="card" id="pages"></div>
+  </div>
+
+</div>
+
+<script>
+const API_BASE = '';
+
+const STATUS_COLORS = {
+  success: 'var(--success)', warning: 'var(--warning)', danger: 'var(--danger)'
+};
+
+function statusFor(score){
+  if(score>=75) return {label:'Buono', color:'success'};
+  if(score>=45) return {label:'Da migliorare', color:'warning'};
+  return {label:'Critico', color:'danger'};
+}
+
+const runBtn = document.getElementById('run');
+const progressEl = document.getElementById('progress');
+const resultsEl = document.getElementById('results');
+const errorEl = document.getElementById('error');
+
+runBtn.addEventListener('click', async () => {
+  const url = document.getElementById('url').value.trim();
+  if(!url){ return; }
+
+  resultsEl.style.display = 'none';
+  errorEl.style.display = 'none';
+  progressEl.style.display = 'block';
+  progressEl.innerHTML = '<div class="step"><i class="ti ti-loader-2 spin"></i> Recupero sitemap, robots.txt e rendering delle pagine chiave. Puo\' richiedere qualche secondo...</div>';
+  runBtn.disabled = true;
+
+  try {
+    const resp = await fetch(API_BASE + '/api/analyze?url=' + encodeURIComponent(url));
+    if(!resp.ok){
+      const body = await resp.json().catch(() => ({}));
+      throw new Error(body.detail || ('HTTP ' + resp.status));
+    }
+    const data = await resp.json();
+    progressEl.style.display = 'none';
+    renderResults(data);
+  } catch(err) {
+    progressEl.style.display = 'none';
+    errorEl.style.display = 'block';
+    errorEl.textContent = 'Analisi non riuscita: ' + err.message;
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+
+function renderResults(data){
+  resultsEl.style.display = 'block';
+
+  const overall = data.overall_score;
+  const st = statusFor(overall);
+  const scoreEl = document.getElementById('score');
+  scoreEl.textContent = overall;
+  scoreEl.style.color = STATUS_COLORS[st.color];
+  const labelEl = document.getElementById('score-label');
+  labelEl.textContent = st.label;
+  labelEl.style.color = STATUS_COLORS[st.color];
+
+  const good = data.categories.filter(c => c.score >= 75).length;
+  const warn = data.categories.filter(c => c.score >= 45 && c.score < 75).length;
+  const bad = data.categories.filter(c => c.score < 45).length;
+  document.getElementById('summary').innerHTML = [
+    {n: good, l: 'Aree buone', c: 'success'},
+    {n: warn, l: 'Da migliorare', c: 'warning'},
+    {n: bad, l: 'Critiche', c: 'danger'}
+  ].map(s => `<div class="metric"><p class="n" style="color:${STATUS_COLORS[s.c]}">${s.n}</p><p class="l">${s.l}</p></div>`).join('');
+
+  const catsEl = document.getElementById('categories');
+  catsEl.innerHTML = '';
+  data.categories.forEach(c => {
+    const cst = statusFor(c.score);
+    const card = document.createElement('div');
+    card.className = 'card cat';
+    card.innerHTML = `
+      <div class="head">
+        <i class="ti ${c.icon}"></i>
+        <span class="name">${c.name}</span>
+        <span class="dot" style="background:${STATUS_COLORS[cst.color]}"></span>
+      </div>
+      <p class="status" style="color:${STATUS_COLORS[cst.color]}">${cst.label} &middot; ${c.score}/100</p>
+      <div class="detail">
+        ${c.checks.map(chk => `
+          <div class="chk">
+            <i class="ti ${chk.passed ? 'ti-check' : 'ti-x'}" style="color:${chk.passed ? STATUS_COLORS.success : STATUS_COLORS.danger}"></i>
+            <span>${chk.label}${chk.detail ? ' &mdash; ' + chk.detail : ''}</span>
+          </div>`).join('')}
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      const d = card.querySelector('.detail');
+      d.style.display = d.style.display === 'none' || !d.style.display ? 'block' : 'none';
+    });
+    catsEl.appendChild(card);
+  });
+
+  const issuesEl = document.getElementById('issues');
+  if(data.issues.length === 0){
+    issuesEl.innerHTML = '<p style="font-size:13px;color:var(--muted);">Nessun problema rilevato tra i controlli automatici.</p>';
+  } else {
+    issuesEl.innerHTML = data.issues.map(i => `
+      <div class="issue">
+        <span class="badge ${i.priority}">${i.priority}</span>
+        <div>
+          <p style="font-size:13px;margin:0;font-weight:700;">${i.title} <span style="font-weight:400;color:var(--muted);">(${i.category})</span></p>
+          <p style="font-size:12px;color:var(--muted);margin:2px 0 0;">${i.detail}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const pagesEl = document.getElementById('pages');
+  pagesEl.innerHTML = data.pages_analyzed.map(p => `
+    <div class="issue">
+      <span class="badge" style="background:${p.error ? 'var(--danger-tint)' : 'var(--teal-tint)'};color:${p.error ? 'var(--danger)' : 'var(--deep-green)'}">${p.status || 'ERR'}</span>
+      <div><p style="font-size:12px;margin:0;word-break:break-all;">${p.url}</p>${p.error ? `<p style="font-size:11px;color:var(--danger);margin:2px 0 0;">${p.error}</p>` : ''}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('url').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') runBtn.click();
+});
+</script>
+</body>
+</html>
